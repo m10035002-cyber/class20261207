@@ -1,0 +1,446 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>互動式日文學習小幫手 | 日本語学習</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Noto+Sans+JP:wght@400;500;700&family=Noto+Sans+TC:wght@400;500;700&display=swap" rel="stylesheet">
+  <style>
+    body {
+      font-family: 'Inter', 'Noto Sans TC', 'Noto Sans JP', sans-serif;
+    }
+    .jp-text {
+      font-family: 'Noto Sans JP', sans-serif;
+    }
+  </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+  <!-- 頂部導覽列 -->
+  <header class="bg-white border-b border-slate-200 sticky top-0 z-10 shadow-sm">
+    <div class="max-w-5xl mx-auto px-4 py-4 flex flex-col sm:flex-row items-center justify-between gap-4">
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-rose-500 text-white flex items-center justify-center font-bold text-xl jp-text shadow-sm">
+          あ
+        </div>
+        <div>
+          <h1 class="text-lg font-bold text-slate-900">互動式日文學習小幫手</h1>
+          <p class="text-xs text-slate-500">從五十音、助詞會話到基礎文法測驗</p>
+        </div>
+      </div>
+
+      <!-- 頁籤切換按鈕 -->
+      <nav class="flex bg-slate-100 p-1 rounded-xl w-full sm:w-auto">
+        <button onclick="switchTab('kana')" id="tab-kana" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all bg-white text-rose-600 shadow-sm">
+          1. 假名與發音
+        </button>
+        <button onclick="switchTab('conversation')" id="tab-conversation" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+          2. 會話與助詞
+        </button>
+        <button onclick="switchTab('grammar')" id="tab-grammar" class="flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900">
+          3. 文法小測驗
+        </button>
+      </nav>
+    </div>
+  </header>
+
+  <!-- 主要內容區塊 -->
+  <main class="flex-1 max-w-5xl w-full mx-auto px-4 py-6">
+
+    <!-- 提示訊息框 (取代 alert) -->
+    <div id="toast-box" class="fixed bottom-5 right-5 bg-slate-800 text-white px-4 py-3 rounded-xl shadow-lg text-sm flex items-center gap-2 transform translate-y-20 opacity-0 transition-all duration-300 z-50">
+      <span id="toast-icon">🔊</span>
+      <span id="toast-msg">正在播放發音...</span>
+    </div>
+
+    <!-- 區塊一：假名與發音基礎 -->
+    <section id="section-kana" class="space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-4 mb-6">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">五十音清音表（クリックで発音）</h2>
+            <p class="text-sm text-slate-500 mt-1">點擊任意假名卡片即可聆聽日文發音，並切換平假名與片假名對照。</p>
+          </div>
+          <div class="flex items-center gap-2 bg-slate-100 p-1 rounded-xl self-start">
+            <button onclick="setKanaMode('hiragana')" id="btn-hiragana" class="px-3 py-1.5 rounded-lg text-sm font-medium bg-rose-500 text-white shadow-sm transition">
+              平假名 (あ)
+            </button>
+            <button onclick="setKanaMode('katakana')" id="btn-katakana" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+              片假名 (ア)
+            </button>
+            <button onclick="setKanaMode('both')" id="btn-both" class="px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition">
+              雙顯示
+            </button>
+          </div>
+        </div>
+
+        <!-- 五十音網格 -->
+        <div id="kana-grid" class="grid grid-cols-5 gap-2 sm:gap-3">
+          <!-- 由 JavaScript 動態生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊二：日常會話與助詞 -->
+    <section id="section-conversation" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <h2 class="text-xl font-bold text-slate-900">實用日文會話與助詞拆解</h2>
+        <p class="text-sm text-slate-500 mt-1 mb-6">點擊句子可聆聽朗讀，點擊彩色標記的「助詞」可查看文法功能說明。</p>
+
+        <!-- 助詞說明面板 -->
+        <div id="particle-info" class="bg-amber-50 border border-amber-200 rounded-xl p-4 mb-6 flex items-start gap-3">
+          <div class="w-8 h-8 rounded-lg bg-amber-500 text-white flex items-center justify-center font-bold shrink-0 jp-text" id="particle-badge">
+            は
+          </div>
+          <div>
+            <h3 class="font-bold text-amber-900 text-sm" id="particle-title">主題助詞「は」(讀作 wa)</h3>
+            <p class="text-sm text-amber-800 mt-1" id="particle-desc">用於提示句子的主題，相當於中文的「關於～」、「～的話」。</p>
+          </div>
+        </div>
+
+        <!-- 會話卡片列表 -->
+        <div id="conversation-list" class="space-y-4">
+          <!-- 由 JavaScript 動態生成 -->
+        </div>
+      </div>
+    </section>
+
+    <!-- 區塊三：文法結構與隨堂測驗 -->
+    <section id="section-grammar" class="hidden space-y-6">
+      <div class="bg-white p-6 rounded-2xl border border-slate-200 shadow-sm">
+        <div class="flex items-center justify-between mb-4">
+          <div>
+            <h2 class="text-xl font-bold text-slate-900">助詞與基礎文法練習</h2>
+            <p class="text-sm text-slate-500 mt-1">選出最適合填入空格的日文助詞或動詞變化。</p>
+          </div>
+          <div class="text-sm font-semibold bg-rose-50 text-rose-600 px-3 py-1.5 rounded-xl border border-rose-200">
+            得分：<span id="quiz-score">0</span> / <span id="quiz-total">0</span>
+          </div>
+        </div>
+
+        <div id="quiz-container" class="mt-6 space-y-6">
+          <!-- 由 JavaScript 動態生成 -->
+        </div>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- 頁尾 -->
+  <footer class="bg-white border-t border-slate-200 py-4 text-center text-xs text-slate-400">
+    提示：發音功能使用瀏覽器內建語音合成（Web Speech API），建議開啟裝置音量以獲得最佳體驗。
+  </footer>
+
+  <script>
+    // 五十音資料庫 (清音 46 音)
+    const kanaData = [
+      { h: 'あ', k: 'ア', r: 'a' }, { h: 'い', k: 'イ', r: 'i' }, { h: 'う', k: 'ウ', r: 'u' }, { h: 'え', k: 'エ', r: 'e' }, { h: 'お', k: 'オ', r: 'o' },
+      { h: 'か', k: 'カ', r: 'ka' }, { h: 'き', k: 'キ', r: 'ki' }, { h: 'く', k: 'ク', r: 'ku' }, { h: 'け', k: 'ケ', r: 'ke' }, { h: 'こ', k: 'コ', r: 'ko' },
+      { h: 'さ', k: 'サ', r: 'sa' }, { h: 'し', k: 'シ', r: 'shi' }, { h: 'す', k: 'ス', r: 'su' }, { h: 'せ', k: 'セ', r: 'se' }, { h: 'そ', k: 'ソ', r: 'so' },
+      { h: 'た', k: 'タ', r: 'ta' }, { h: 'ち', k: 'チ', r: 'chi' }, { h: 'つ', k: 'ツ', r: 'tsu' }, { h: 'て', k: 'テ', r: 'te' }, { h: 'と', k: 'ト', r: 'to' },
+      { h: 'な', k: 'ナ', r: 'na' }, { h: 'に', k: 'ニ', r: 'ni' }, { h: 'ぬ', k: 'ヌ', r: 'nu' }, { h: 'ね', k: 'ネ', r: 'ne' }, { h: 'の', k: 'ノ', r: 'no' },
+      { h: 'は', k: 'ハ', r: 'ha' }, { h: 'ひ', k: 'ヒ', r: 'hi' }, { h: 'ふ', k: 'フ', r: 'fu' }, { h: 'へ', k: 'ヘ', r: 'he' }, { h: 'ほ', k: 'ホ', r: 'ho' },
+      { h: 'ま', k: 'マ', r: 'ma' }, { h: 'み', k: 'ミ', r: 'mi' }, { h: 'む', k: 'ム', r: 'mu' }, { h: 'め', k: 'メ', r: 'me' }, { h: 'も', k: 'モ', r: 'mo' },
+      { h: 'や', k: 'ヤ', r: 'ya' }, { h: '', k: '', r: '' }, { h: 'ゆ', k: 'ユ', r: 'yu' }, { h: '', k: '', r: '' }, { h: 'よ', k: 'ヨ', r: 'yo' },
+      { h: 'ら', k: 'ラ', r: 'ra' }, { h: 'り', k: 'リ', r: 'ri' }, { h: 'る', k: 'ル', r: 'ru' }, { h: 'れ', k: 'レ', r: 're' }, { h: 'ろ', k: 'ロ', r: 'ro' },
+      { h: 'わ', k: 'ワ', r: 'wa' }, { h: '', k: '', r: '' }, { h: '', k: '', r: '' }, { h: '', k: '', r: '' }, { h: 'を', k: 'ヲ', r: 'wo (o)' },
+      { h: 'ん', k: 'ン', r: 'n' }, { h: '', k: '', r: '' }, { h: '', k: '', r: '' }, { h: '', k: '', r: '' }, { h: '', k: '', r: '' }
+    ];
+
+    // 助詞說明字典
+    const particleDict = {
+      'は': { title: '主題助詞「は」(讀作 wa)', desc: '用於標示句子的主題，相當於中文的「關於～」、「～是～」。' },
+      'を': { title: '受詞助詞「を」(讀作 o)', desc: '接在名詞後面，表示動作直接作用的對象（受詞）。' },
+      'で': { title: '場所/手段助詞「で」', desc: '表示動作發生的場所（在某地做某事），或使用的工具、交通手段。' },
+      'に': { title: '時間/目的地助詞「に」', desc: '表示動作發生的具體時間點，或移動的目的地、存在的場所。' },
+      'の': { title: '所有格助詞「の」', desc: '連接兩個名詞，相當於中文的「的」。' }
+    };
+
+    // 日常會話資料
+    const conversations = [
+      {
+        scene: '自我介紹',
+        fullText: '私は台湾から来ました。',
+        romaji: 'Watashi wa Taiwan kara kimashita.',
+        meaning: '我來自台灣。',
+        segments: [
+          { text: '私', isParticle: false },
+          { text: 'は', isParticle: true },
+          { text: '台湾から来ました。', isParticle: false }
+        ]
+      },
+      {
+        scene: '餐廳點餐',
+        fullText: 'すみません、ラーメンを一つください。',
+        romaji: 'Sumimasen, rāmen o hitotsu kudasai.',
+        meaning: '不好意思，請給我一碗拉麵。',
+        segments: [
+          { text: 'すみません、ラーメン', isParticle: false },
+          { text: 'を', isParticle: true },
+          { text: '一つください。', isParticle: false }
+        ]
+      },
+      {
+        scene: '日常活動',
+        fullText: '毎日図書館で日本語を勉強します。',
+        romaji: 'Mainichi toshokan de nihongo o benkyō shimasu.',
+        meaning: '每天在圖書館讀日文。',
+        segments: [
+          { text: '毎日図書館', isParticle: false },
+          { text: 'で', isParticle: true },
+          { text: '日本語', isParticle: false },
+          { text: 'を', isParticle: true },
+          { text: '勉強します。', isParticle: false }
+        ]
+      },
+      {
+        scene: '詢問時間與地點',
+        fullText: '明日東京に行きます。',
+        romaji: 'Ashita Tōkyō ni ikimasu.',
+        meaning: '明天要去東京。',
+        segments: [
+          { text: '明日東京', isParticle: false },
+          { text: 'に', isParticle: true },
+          { text: '行きます。', isParticle: false }
+        ]
+      }
+    ];
+
+    // 隨堂測驗題庫
+    const quizzes = [
+      {
+        question: '私（　）学生です。（我是學生。）',
+        options: ['は', 'を', 'で', 'に'],
+        answer: 'は',
+        explanation: '「は」用於提示句子主題「我」，讀音為 wa。'
+      },
+      {
+        question: 'カフェ（　）コーヒーを飲みます。（在咖啡廳喝咖啡。）',
+        options: ['に', 'で', 'を', 'の'],
+        answer: 'で',
+        explanation: '「で」接在場所名詞後面，表示「在某個地方進行某個動作」。'
+      },
+      {
+        question: '毎日水（　）飲みます。（每天喝水。）',
+        options: ['は', 'に', 'を', 'で'],
+        answer: 'を',
+        explanation: '「水」是動作「喝（飲みます）」的受詞，因此使用「を」。'
+      },
+      {
+        question: 'これは私（　）本です。（這是我的書。）',
+        options: ['の', 'を', 'に', 'で'],
+        answer: 'の',
+        explanation: '「の」連接兩個名詞，表示所屬關係「的」。'
+      }
+    ];
+
+    let currentKanaMode = 'hiragana';
+    let score = 0;
+    let answeredCount = 0;
+
+    // 顯示提示框
+    function showToast(msg, icon = '🔊') {
+      const toast = document.getElementById('toast-box');
+      document.getElementById('toast-msg').textContent = msg;
+      document.getElementById('toast-icon').textContent = icon;
+      toast.classList.remove('translate-y-20', 'opacity-0');
+      clearTimeout(window.toastTimer);
+      window.toastTimer = setTimeout(() => {
+        toast.classList.add('translate-y-20', 'opacity-0');
+      }, 2200);
+    }
+
+    // 日文語音朗讀功能
+    function speakJapanese(text) {
+      if (!('speechSynthesis' in window)) {
+        showToast('您的瀏覽器不支援語音朗讀功能', '⚠️');
+        return;
+      }
+      window.speechSynthesis.cancel();
+      const utterance = new SpeechSynthesisUtterance(text);
+      utterance.lang = 'ja-JP';
+      utterance.rate = 0.9; // 稍微放慢語速利於學習
+      window.speechSynthesis.speak(utterance);
+      showToast(`朗讀中：${text}`, '🔊');
+    }
+
+    // 切換分頁
+    function switchTab(tabName) {
+      ['kana', 'conversation', 'grammar'].forEach(name => {
+        const section = document.getElementById(`section-${name}`);
+        const btn = document.getElementById(`tab-${name}`);
+        if (name === tabName) {
+          section.classList.remove('hidden');
+          btn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all bg-white text-rose-600 shadow-sm';
+        } else {
+          section.classList.add('hidden');
+          btn.className = 'flex-1 sm:flex-none px-4 py-2 rounded-lg text-sm font-medium transition-all text-slate-600 hover:text-slate-900';
+        }
+      });
+    }
+
+    // 切換假名顯示模式
+    function setKanaMode(mode) {
+      currentKanaMode = mode;
+      ['hiragana', 'katakana', 'both'].forEach(m => {
+        const btn = document.getElementById(`btn-${m}`);
+        if (m === mode) {
+          btn.className = 'px-3 py-1.5 rounded-lg text-sm font-medium bg-rose-500 text-white shadow-sm transition';
+        } else {
+          btn.className = 'px-3 py-1.5 rounded-lg text-sm font-medium text-slate-600 hover:text-slate-900 transition';
+        }
+      });
+      renderKanaGrid();
+    }
+
+    // 渲染五十音表
+    function renderKanaGrid() {
+      const grid = document.getElementById('kana-grid');
+      grid.innerHTML = '';
+      kanaData.forEach(item => {
+        if (!item.h) {
+          const empty = document.createElement('div');
+          empty.className = 'p-3 rounded-xl bg-slate-50/50 border border-dashed border-slate-200';
+          grid.appendChild(empty);
+          return;
+        }
+
+        const card = document.createElement('button');
+        card.onclick = () => speakJapanese(item.h);
+        card.className = 'p-3 sm:p-4 rounded-xl bg-white border border-slate-200 hover:border-rose-400 hover:bg-rose-50/40 active:scale-95 transition-all flex flex-col items-center justify-center shadow-sm group';
+
+        let mainDisplay = '';
+        if (currentKanaMode === 'hiragana') {
+          mainDisplay = `<span class="text-2xl sm:text-3xl font-bold text-slate-800 group-hover:text-rose-600 jp-text">${item.h}</span>`;
+        } else if (currentKanaMode === 'katakana') {
+          mainDisplay = `<span class="text-2xl sm:text-3xl font-bold text-slate-800 group-hover:text-rose-600 jp-text">${item.k}</span>`;
+        } else {
+          mainDisplay = `<div class="flex items-baseline gap-1.5 jp-text">
+            <span class="text-xl sm:text-2xl font-bold text-slate-800 group-hover:text-rose-600">${item.h}</span>
+            <span class="text-sm sm:text-base font-medium text-slate-400">${item.k}</span>
+          </div>`;
+        }
+
+        card.innerHTML = `
+          ${mainDisplay}
+          <span class="text-xs font-medium text-slate-400 mt-1">${item.r}</span>
+        `;
+        grid.appendChild(card);
+      });
+    }
+
+    // 顯示助詞解析
+    function showParticleInfo(particle) {
+      const info = particleDict[particle];
+      if (!info) return;
+      document.getElementById('particle-badge').textContent = particle;
+      document.getElementById('particle-title').textContent = info.title;
+      document.getElementById('particle-desc').textContent = info.desc;
+    }
+
+    // 渲染會話列表
+    function renderConversations() {
+      const list = document.getElementById('conversation-list');
+      list.innerHTML = '';
+
+      conversations.forEach(conv => {
+        const card = document.createElement('div');
+        card.className = 'p-4 sm:p-5 rounded-xl border border-slate-200 bg-slate-50/50 hover:bg-white transition-all';
+
+        const segmentsHtml = conv.segments.map(seg => {
+          if (seg.isParticle) {
+            return `<button onclick="event.stopPropagation(); showParticleInfo('${seg.text}')" class="mx-0.5 px-2 py-0.5 rounded-md bg-amber-100 text-amber-800 font-bold border border-amber-300 hover:bg-amber-200 transition jp-text" title="點擊查看助詞說明">${seg.text}</button>`;
+          }
+          return `<span class="jp-text">${seg.text}</span>`;
+        }).join('');
+
+        card.innerHTML = `
+          <div class="flex items-center justify-between gap-2 mb-2">
+            <span class="text-xs font-semibold px-2.5 py-1 rounded-md bg-slate-200/70 text-slate-700">${conv.scene}</span>
+            <button onclick="speakJapanese('${conv.fullText}')" class="text-xs font-medium px-3 py-1.5 rounded-lg bg-rose-500 text-white hover:bg-rose-600 active:scale-95 transition flex items-center gap-1 shadow-sm">
+              <span>🔊</span> 朗讀整句
+            </button>
+          </div>
+          <div class="text-lg sm:text-xl font-bold text-slate-900 leading-relaxed my-1">
+            ${segmentsHtml}
+          </div>
+          <p class="text-xs text-slate-400 font-mono">${conv.romaji}</p>
+          <p class="text-sm text-slate-600 mt-1">${conv.meaning}</p>
+        `;
+        list.appendChild(card);
+      });
+    }
+
+    // 渲染文法測驗
+    function renderQuizzes() {
+      const container = document.getElementById('quiz-container');
+      document.getElementById('quiz-total').textContent = quizzes.length;
+      container.innerHTML = '';
+
+      quizzes.forEach((q, idx) => {
+        const qBox = document.createElement('div');
+        qBox.className = 'p-5 rounded-xl border border-slate-200 bg-slate-50/40';
+        qBox.id = `quiz-item-${idx}`;
+
+        const optionsHtml = q.options.map(opt => `
+          <button onclick="checkAnswer(${idx}, '${opt}', this)" class="opt-btn-${idx} px-4 py-2.5 rounded-xl border border-slate-300 bg-white hover:border-rose-400 font-bold text-base jp-text transition active:scale-95">
+            ${opt}
+          </button>
+        `).join('');
+
+        qBox.innerHTML = `
+          <div class="flex items-start gap-3 mb-4">
+            <span class="w-6 h-6 rounded-full bg-slate-800 text-white text-xs flex items-center justify-center font-bold shrink-0 mt-0.5">${idx + 1}</span>
+            <p class="text-base sm:text-lg font-bold text-slate-800 jp-text">${q.question}</p>
+          </div>
+          <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5">
+            ${optionsHtml}
+          </div>
+          <div id="quiz-feedback-${idx}" class="hidden mt-3 p-3 rounded-lg text-sm"></div>
+        `;
+        container.appendChild(qBox);
+      });
+    }
+
+    // 檢查測驗答案
+    function checkAnswer(qIndex, selectedOpt, btnElement) {
+      const q = quizzes[qIndex];
+      const feedback = document.getElementById(`quiz-feedback-${qIndex}`);
+      const allBtns = document.querySelectorAll(`.opt-btn-${qIndex}`);
+
+      // 鎖定該題按鈕避免重複計分
+      allBtns.forEach(b => b.disabled = true);
+
+      feedback.classList.remove('hidden');
+      if (selectedOpt === q.answer) {
+        score++;
+        document.getElementById('quiz-score').textContent = score;
+        btnElement.classList.remove('bg-white', 'border-slate-300');
+        btnElement.classList.add('bg-emerald-500', 'text-white', 'border-emerald-600');
+        feedback.className = 'mt-3 p-3 rounded-lg text-sm bg-emerald-50 text-emerald-800 border border-emerald-200';
+        feedback.innerHTML = `<strong>⭕ 正確！</strong> ${q.explanation}`;
+      } else {
+        btnElement.classList.remove('bg-white', 'border-slate-300');
+        btnElement.classList.add('bg-rose-500', 'text-white', 'border-rose-600');
+        // 標示出正確答案
+        allBtns.forEach(b => {
+          if (b.textContent.trim() === q.answer) {
+            b.classList.remove('bg-white', 'border-slate-300');
+            b.classList.add('bg-emerald-100', 'text-emerald-800', 'border-emerald-400');
+          }
+        });
+        feedback.className = 'mt-3 p-3 rounded-lg text-sm bg-rose-50 text-rose-800 border border-rose-200';
+        feedback.innerHTML = `<strong>❌ 再想想看！</strong> 正確答案是「<strong>${q.answer}</strong>」。${q.explanation}`;
+      }
+    }
+
+    // 初始化頁面
+    window.onload = () => {
+      renderKanaGrid();
+      renderConversations();
+      renderQuizzes();
+    };
+  </script>
+</body>
+</html>
